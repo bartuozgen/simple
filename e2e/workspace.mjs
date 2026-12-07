@@ -5,10 +5,12 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-export async function workspace(t) {
+// legacy: overlay the xschem-style examples that keep their analyses in code blocks on the schematic.
+export async function workspace(t,{legacy=true}={}) {
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'ohmbench-test-'));
   t.after(()=>fs.rm(dir,{recursive:true,force:true}));
   await fs.cp('examples',path.join(dir,'work'),{recursive:true});
+  if(legacy)await fs.cp('test-fixtures/xschem',path.join(dir,'work'),{recursive:true});
   await fs.copyFile(new URL('./fake-app-server.cjs',import.meta.url),path.join(dir,'codex'));
   await fs.chmod(path.join(dir,'codex'),0o755);
   const kits=path.join(dir,'kits');

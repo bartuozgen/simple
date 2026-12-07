@@ -9,7 +9,7 @@ const resolve: SymbolResolver = ref => {
         return cache.get(ref)!;
     } catch { return null; }
 };
-const ota = () => parse(readFileSync('examples/two_stage_ota.sch', 'utf8'));
+const ota = () => parse(readFileSync('test-fixtures/xschem/two_stage_ota.sch', 'utf8'));
 const deck = (doc: ReturnType<typeof ota>) => netlist(doc, { format: 'spice', topName: 't', topPath: 't.sch' }, resolve, () => null).text;
 const line = (text: string, name: string) => text.split('\n').find(l => l.toLowerCase().startsWith(name.toLowerCase() + ' '));
 function play(...commands: string[]) {

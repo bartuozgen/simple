@@ -4,7 +4,7 @@ import {applyOps,connect,loadSymbol,parseSch,writeSch} from './coreAdapter';
 import {instances,move,paste,makeSymbol,nameOf,copyRecords,transformSelection} from './model';
 import {checkSpec,inspectEnvironment,setParameter} from './environment';
 import {attrs} from './attrs';
-const text=readFileSync(new URL('../../../examples/rc_lowpass.sch',import.meta.url),'utf8'),doc=parseSch(text);
+const text=readFileSync(new URL('../../../test-fixtures/xschem/rc_lowpass.sch',import.meta.url),'utf8'),doc=parseSch(text);
 const lib=new Map([...new Set(instances(doc).map(r=>r.symbol))].map(ref=>[ref,loadSymbol(ref,ref,readFileSync(new URL('../../../symbols/'+ref,import.meta.url),'utf8'))]));
 const resistor=instances(doc).find(r=>nameOf(r)==='R1')!;
 const resolve=(ref:string)=>lib.get(ref)??null;
@@ -56,7 +56,7 @@ it('preserves mixed drawing selections through a full turn and a double reflecti
   expect(turned.records.map(r=>r.kind==='arc'?((r.start%360)+360)%360:r.raw)).toEqual(doc.records.map(r=>r.kind==='arc'?r.start:r.raw));
 });
 it('keeps every common-source pin on the same net when M1 moves across a tapped wire',()=>{
-  const doc=parseSch(readFileSync('examples/common_source.sch','utf8'));
+  const doc=parseSch(readFileSync('test-fixtures/xschem/common_source.sch','utf8'));
   const lib=new Map(instances(doc).map(r=>[r.symbol,loadSymbol(r.symbol,r.symbol,readFileSync('symbols/'+r.symbol,'utf8'))]));
   const resolve=(ref:string)=>lib.get(ref)??null;
   const m=instances(doc).find(r=>nameOf(r)==='M1')!;

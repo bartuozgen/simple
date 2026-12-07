@@ -104,7 +104,8 @@ function label(ctx:Ctx,r:TextRecord,props:Record<string,string>,color:string,par
   lines.forEach((l,i)=>ctx.fillText(l,mirror!==upsideDown?width-widths[i]!:0,i*size*1.2));ctx.restore();
 }
 export function drawRecord(ctx:Ctx,r:SchRecord,lib:Library,ink:Ink,scale:number) {
-  ctx.lineWidth=1.35/scale;ctx.strokeStyle=r.kind==='wire'?ink.wire:ink.ink;
+  // Bold strokes that grow with zoom and never drop under ~2px on screen.
+  ctx.lineWidth=Math.max((r.kind==='wire'?2.2:1.9)/scale,r.kind==='wire'?3:2.6);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=r.kind==='wire'?ink.wire:ink.ink;
   if(r.kind==='instance'){
     ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot*Math.PI/2);ctx.scale(r.flip?-1:1,1);
     const sym=definition(r,lib);

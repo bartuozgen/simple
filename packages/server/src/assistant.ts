@@ -122,7 +122,8 @@ export class Assistant {
       },command=>{
         turn.answer+=command+'\n';
         let error:string|undefined;
-        try {request.script.run(command);} catch(e) {error=(e as Error).message;turn.failed.push(command+'\n  '+error);}
+        // Simulator commands change the separate simulator view; the client applies them.
+        if(!/^!sim\b/.test(command)) try {request.script.run(command);} catch(e) {error=(e as Error).message;turn.failed.push(command+'\n  '+error);}
         this.send({type:'assistant.edit',turnId:id,command,error,ops:request.script.ops.slice()});
       })};
       this.active=turn;

@@ -12,7 +12,7 @@ import {words} from './commands.ts';
 it.skipIf(spawnSync('ngspice',['--version']).error!==undefined)('netlists and simulates the bundled RC example through the HTTP API',async()=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'ohm-rc-'));
   const example='rc_lowpass.sch';
-  fs.copyFileSync(path.resolve('examples',example),path.join(root,example));
+  fs.copyFileSync(path.resolve('test-fixtures/xschem',example),path.join(root,example));
   const app=await serve({root,assets:path.resolve('.'),initialFile:example,port:0,commandPort:0});
   const u=new URL(app.url),token=u.searchParams.get('token')!;
   try {

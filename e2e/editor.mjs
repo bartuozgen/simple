@@ -28,7 +28,10 @@ async function launchBrowser(){
   }
 }
 
-test('edit, simulate and review a proposal in both skins', {timeout:90000},async t=>{
+// Open a workspace file through the Open file dialog (Ctrl/Cmd+O).
+async function openFile(page,file){await page.keyboard.press('ControlOrMeta+O');await page.getByRole('dialog').getByTitle(file,{exact:true}).click();}
+
+test('edit, simulate and review a proposal', {timeout:90000},async t=>{
   const {url,root}=await workspace(t);
   const browser=await launchBrowser();
   t.after(()=>browser.close());
@@ -69,10 +72,6 @@ test('edit, simulate and review a proposal in both skins', {timeout:90000},async
     const pixels=canvas.getContext('2d').getImageData((point.x-rect.x)*dpr-6,(point.y-rect.y)*dpr-6,12,12).data;
     return pixels.some((value,i)=>i%4===3&&value>0);
   });
-  for(const skin of ['b','a']){
-    await page.getByTestId('skin-'+skin).click();
-    assert.equal(await page.getByTestId('workbench').getAttribute('data-skin'),skin);
-  }
   await page.getByTestId('tool-place').click();
   await page.getByRole('button',{name:'devices/res.sym',exact:true}).click();
   await page.getByRole('button',{name:'Place symbol'}).click();
@@ -121,7 +120,7 @@ test('edit, simulate and review a proposal in both skins', {timeout:90000},async
     await page.getByTestId('proposal').getByRole('button',{name:decision}).click();
     await prop('R1',decision==='Accept'?'22k':'10k');
   }
-  await page.getByTitle('common_source.sch',{exact:true}).click();
+  await openFile(page,'common_source.sch');
   await prop('RD','20k');
   await simulate();
   await click(380,180);
@@ -137,7 +136,7 @@ test('plots AC sweeps from both amplifier examples', {timeout:60000},async t=>{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   await page.goto(url.href);
   for(const [file,signal,gain] of [['two_stage_ota.sch','v(out)','44.39'],['diff_pair_tb.sch','v(left)','9.066']]){
-    await page.getByTitle(file,{exact:true}).click();
+    await openFile(page,file);
     await page.locator('.vhead .meta').and(page.getByText(file,{exact:true})).waitFor();
     const raw=page.waitForResponse(r=>/\/api\/simulate\/[^/]+\/raw$/.test(new URL(r.url()).pathname)&&r.ok());
     await page.getByTestId('simulate').click();
@@ -178,7 +177,7 @@ test('keeps drafts through history, hierarchy, and competing disk saves', {timeo
   await editResistor(first,'11k');
   await first.getByRole('button',{name:/X1.*child/}).click();
   await activeFile(first,'child.sch').waitFor();
-  await first.getByRole('button',{name:'↑ Parent',exact:true}).click();
+  await first.getByRole('button',{name:/Return to parent/}).click();
   await activeFile(first,'rc_lowpass.sch').waitFor();
   await save(first,200);
   await first.getByTestId('schematic-canvas').focus();
@@ -227,7 +226,6 @@ ${points.map((x,i)=>i+' '+x+' 0.5').join('\n')}
     body:dataset('Constant trace',[0,.001,.002])+dataset('Single point',[.001])
   }));
   await page.goto(url.href);
-  await page.getByTestId('skin-b').click();
   await page.getByTestId('simulate').click();
   const select=page.getByLabel('Waveform dataset');
   await select.waitFor();
@@ -240,7 +238,7 @@ ${points.map((x,i)=>i+' '+x+' 0.5').join('\n')}
       let left=width,right=-1,top=height,bottom=-1;
       for(let i=0;i<pixels.length;i+=4){
         const [red,green,blue,alpha]=pixels.subarray(i,i+4);
-        if(green<=red+30||green<=blue+20||alpha===0)continue;
+        if(blue<=green+60||red<=green+25||alpha===0)continue;
         const x=i/4%width,y=Math.floor(i/4/width);
         left=Math.min(left,x);right=Math.max(right,x);
         top=Math.min(top,y);bottom=Math.max(bottom,y);
@@ -250,4 +248,34 @@ ${points.map((x,i)=>i+' '+x+' 0.5').join('\n')}
       return span>width/scale/2&&thickness<=2;
     },single);
   }
+});
+
+test('runs the RF chain from its simulator view and probes a net into the outputs', {timeout:90000},async t=>{
+  const {url}=await workspace(t,{legacy:false});
+  const browser=await launchBrowser();
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:1440,height:960}});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(url.href);
+  const manager=page.getByTestId('library-manager');
+  await manager.locator('.lmrow.cell').filter({hasText:/◆rf_rx$/}).click();
+  await manager.getByTitle('rf_demo/rf_rx_tb.sch').click();
+  await page.getByRole('button',{name:'xlna'}).waitFor();
+  await manager.getByTitle('rf_demo/rf_rx.simulator').click();
+  await page.getByTestId('simulator').waitFor();
+  await page.getByTestId('add-analysis').click();
+  await page.getByLabel('Search analyses').fill('pole');
+  await page.locator('.alist button').filter({hasText:'Pole-zero'}).waitFor();
+  await page.getByLabel('Search analyses').press('Escape');
+  await page.getByTestId('simulator-run').click();
+  await page.locator('.verdict.pass').first().waitFor({timeout:60000});
+  assert.equal(await page.locator('.mstatus.ok').count(),1);
+  await page.locator('.vtab[title="rf_demo/rf_rx_tb.sch"]').click();
+  const pt=await page.evaluate(()=>{const doc=window.__ohmbench.getDoc();const w=doc.records.find(r=>r.kind==='wire'&&r.x1===100&&r.y1===-40);return window.__ohmbench.worldToScreen(w.x1,(w.y1+w.y2)/2);});
+  await page.mouse.click(pt.x,pt.y,{button:'right'});
+  await page.getByRole('menuitem',{name:'Add to simulator outputs'}).click();
+  await page.locator('[aria-label="Output name"]').nth(3).waitFor();
+  assert.equal(await page.locator('[aria-label="Output name"]').nth(3).inputValue(),'v_if_out');
+  assert.deepEqual(errors,[]);
 });

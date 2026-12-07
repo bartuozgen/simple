@@ -6,14 +6,14 @@ import type {Message} from './Assistant';
 export interface Run {id:string;path?:string;doc?:SchDocument;done?:boolean;exitCode?:number;error?:string;warning?:string;lines:string[];datasets:WaveDataset[];measures:Record<string,number>;op?:OpData}
 type Reply=Extract<Event,{type:'assistant.done'|'assistant.delta'|'assistant.edit'}>;
 export interface Turn {recordIds:Map<string,string>;path:string;base:SchDocument;question:string;answer:string;commands:{text:string;error?:string}[];ops:EditOp[];done:boolean;simulate?:boolean;started:number;seconds?:number}
-export function useSession(report:(s:string)=>void,changed:(path:string,mtime:number)=>void,remote:(args:string[])=>Promise<string>) {
+export function useSession(report:(s:string)=>void,changed:(path:string,mtime:number)=>void,remote:(args:string[])=>Promise<string>,sim:(command:string)=>void=()=>{}) {
   const [workspace,setWorkspace]=useState<Workspace>(),[tools,setTools]=useState<Tool[]>([]),[account,setAccount]=useState<Account|null>(),[connected,setConnected]=useState(false);
   const [auth,setAuth]=useState<{authUrl?:string;verificationUrl?:string;userCode?:string}>();
   const [runs,setRuns]=useState<Record<string,Run>>({}),[runIds,setRunIds]=useState<Record<string,string>>({}),[starting,setStarting]=useState(false);
   const [jobs,setJobs]=useState<Record<string,string[]>>({}),[jobId,setJobId]=useState('');
   const [turns,setTurns]=useState<Record<string,Turn>>({}),[sending,setSending]=useState(false);
   const early=useRef(new Map<string,Reply[]>()),known=useRef(new Set<string>());
-  const requesting=useRef(false),launching=useRef(false);
+  const requesting=useRef(false),launching=useRef(false),simRef=useRef(sim);simRef.current=sim;
   const fq=(e:unknown)=>report(e instanceof Error?e.message:String(e));
   function patchRun(id:string,modify:(run:Run)=>Partial<Run>){setRuns(all=>{const r=all[id]??{id,lines:[],datasets:[],measures:{}};return {...all,[id]:{...r,...modify(r)}};});}
   async function refreshWorkspace(){setWorkspace(await api<Workspace>('workspace'));}
@@ -30,6 +30,7 @@ export function useSession(report:(s:string)=>void,changed:(path:string,mtime:nu
   async function inventory(){await Promise.allSettled([refreshWorkspace().catch(fq),api<Tool[]>('tools').then(setTools).catch(fq),refreshAccount().catch(fq)]);}
   function message(e:Reply){
     if(!known.current.has(e.turnId)){if(requesting.current){const list=early.current.get(e.turnId)??[];list.push(e);early.current.set(e.turnId,list);}return;}
+    if(e.type==='assistant.edit'&&!e.error&&/^!sim\b/.test(e.command))simRef.current(e.command);
     setTurns(t=>{const prev=t[e.turnId];if(!prev)return t;
       const next=e.type==='assistant.delta'?{answer:prev.answer+e.text}
         :e.type==='assistant.edit'?{commands:[...prev.commands,{text:e.command.slice(1),error:e.error}],ops:mapEditIds(e.ops,prev.recordIds)}
@@ -52,11 +53,11 @@ export function useSession(report:(s:string)=>void,changed:(path:string,mtime:nu
   }
   const handler=useRef(event),remoteHandler=useRef(remote);handler.current=event;remoteHandler.current=remote;
   useEffect(()=>{void inventory();return listen(e=>{handler.current(e).catch(fq);},setConnected,args=>remoteHandler.current(args));},[]);
-  async function simulate(path:string,doc:SchDocument){if(launching.current)return;launching.current=true;setStarting(true);try{
-    const {runId}=await api<{runId:string}>('simulate','POST',{path,text:writeSch(doc),simulator:'ngspice'});
+  async function simulate(path:string,doc:SchDocument,deck:SchDocument=doc){if(launching.current)return;launching.current=true;setStarting(true);try{
+    const {runId}=await api<{runId:string}>('simulate','POST',{path,text:writeSch(deck),simulator:'ngspice'});
     patchRun(runId,()=>({path,doc}));setRunIds(ids=>({...ids,[path]:runId}));return runId;}finally{setStarting(false);launching.current=false;}}
   async function tool(id:string,action:string,path?:string,runId?:string,extracted?:string,setup?:string){const res=await api<{jobId:string}>('tools/'+encodeURIComponent(id)+'/'+encodeURIComponent(action),'POST',{path,runId,extracted,setup});setJobId(res.jobId);setJobs(j=>({...j,[res.jobId]:j[res.jobId]??[]}));}
-  async function send(path:string,base:SchDocument,text:string,selection:string[],runId:string|undefined,careful:boolean,resolve:SymbolResolver){if(requesting.current)return;
+  async function send(path:string,base:SchDocument,text:string,selection:string[],runId:string|undefined,careful:boolean,resolve:SymbolResolver,simulator?:()=>Promise<string>){if(requesting.current)return;
     const started=performance.now(),quick=quickCommand(text,base);
     if(quick){try{
       const script=new EditScript(base,resolve,path);quick.forEach(c=>script.run(c));
@@ -68,7 +69,8 @@ export function useSession(report:(s:string)=>void,changed:(path:string,mtime:nu
     const schematic=writeSch(base),parsed=parseSch(schematic);
     const recordIds=new Map<string,string>(),wireIds=new Map<string,string>();
     base.records.forEach((r,i)=>{const key=parsed.records[i]?.id;if(key){recordIds.set(key,r.id);wireIds.set(r.id,key);}});
-    const {turnId}=await api<{turnId:string}>('assistant/message','POST',{path,schematic,text,selection:selection.map(id=>wireIds.get(id)??id),runId,careful});
+    const simText=simulator?await simulator().catch(()=>''):'';
+    const {turnId}=await api<{turnId:string}>('assistant/message','POST',{path,schematic,text,selection:selection.map(id=>wireIds.get(id)??id),runId,careful,simulator:simText});
     known.current.add(turnId);setTurns(t=>({...t,[turnId]:{path,base,recordIds,question:text,answer:'',commands:[],ops:[],done:false,started}}));
     early.current.get(turnId)?.forEach(message);
   }finally{early.current.clear();requesting.current=false;setSending(false);}}

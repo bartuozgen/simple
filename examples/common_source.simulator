@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "testbench": "common_source.sch",
+  "temperature": "27",
+  "models": ".model NDEV NMOS (level=1 vto=0.6 kp=100u lambda=0.02)",
+  "analyses": [
+    {
+      "id": "op1",
+      "type": "op",
+      "enabled": true,
+      "fields": {}
+    },
+    {
+      "id": "ac1",
+      "type": "ac",
+      "enabled": true,
+      "fields": {
+        "sweep": "dec",
+        "points": "20",
+        "fstart": "10",
+        "fstop": "1G"
+      }
+    }
+  ],
+  "variables": [],
+  "outputs": [
+    {
+      "name": "sat_margin",
+      "analysis": "op",
+      "kind": "expression",
+      "expression": "@m1[vds] - @m1[vdsat]",
+      "spec": ""
+    },
+    {
+      "name": "gain",
+      "analysis": "ac",
+      "kind": "expression",
+      "expression": "mag(v(out)[0])",
+      "spec": ""
+    }
+  ]
+}

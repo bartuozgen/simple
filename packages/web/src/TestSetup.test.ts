@@ -19,7 +19,7 @@ it('regenerates exactly once and removes outputs for disabled analyses',()=>{
   expect(next).not.toContain('meas tran peak MAX v(out)');
 });
 it.skipIf(!available)('round-trips a test setup and runs the RC example with native ngspice',()=>{
-  const doc=parseSch(source('examples/rc_lowpass.sch'));
+  const doc=parseSch(source('test-fixtures/xschem/rc_lowpass.sch'));
   const lib=new Map(instances(doc).map(r=>[r.symbol,loadSymbol(r.symbol,r.symbol,source('symbols/'+r.symbol))]));
   const resolve=(ref:string)=>lib.get(ref)??null;
   const commands=compileSetup(['.ac dec 10 10 10Meg','.meas ac gain FIND vm(out) AT=1k','* ohmbench spec gain > 0.9']);

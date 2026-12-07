@@ -53,16 +53,3 @@ C {devices/gnd.sym} 200 295 0 0 {name=p17 lab=0}
 C {devices/capa.sym} 440 265 0 0 {name=CL2 value=2p}
 C {devices/lab_pin.sym} 440 235 0 0 {name=p18 lab=right}
 C {devices/gnd.sym} 440 295 0 0 {name=p19 lab=0}
-C {devices/code_shown.sym} 120 325 0 0 {name=Analysis value=".model NDEV NMOS (level=1 vto=0.6 kp=100u lambda=0.02)
-.control
-op
-let sat1 = abs(@m1[vds]) - abs(@m1[vdsat])
-print sat1
-let sat2 = abs(@m2[vds]) - abs(@m2[vdsat])
-print sat2
-ac dec 20 10 1G
-let gain = mag(v(left)[0]-v(right)[0])
-print gain
-write diff_pair_tb.raw all
-quit 0
-.endc"}

@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "testbench": "rf_demo/rf_rx_tb.sch",
+  "temperature": "27",
+  "models": ".model nch NMOS (level=1 vto=0.45 kp=220u lambda=0.08)\n.model pch PMOS (level=1 vto=-0.45 kp=80u lambda=0.1)",
+  "analyses": [
+    {
+      "id": "op1",
+      "type": "op",
+      "enabled": true,
+      "fields": {}
+    },
+    {
+      "id": "ac1",
+      "type": "ac",
+      "enabled": true,
+      "fields": {
+        "sweep": "dec",
+        "points": "20",
+        "fstart": "100Meg",
+        "fstop": "20G"
+      }
+    },
+    {
+      "id": "tr1",
+      "type": "tran",
+      "enabled": true,
+      "fields": {
+        "step": "10p",
+        "stop": "40n",
+        "start": "",
+        "max": "10p",
+        "uic": "false"
+      }
+    }
+  ],
+  "variables": [],
+  "outputs": [
+    {
+      "name": "lna_gain_db",
+      "analysis": "ac",
+      "kind": "expression",
+      "expression": "vecmax(db(v(xdut.lna_out)))",
+      "spec": "> 6"
+    },
+    {
+      "name": "if_peak",
+      "analysis": "tran",
+      "kind": "expression",
+      "expression": "vecmax(v(if_out))",
+      "spec": ""
+    },
+    {
+      "name": "d2_max",
+      "analysis": "tran",
+      "kind": "expression",
+      "expression": "vecmax(v(d2))",
+      "spec": ""
+    }
+  ]
+}

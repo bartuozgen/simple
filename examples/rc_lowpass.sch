@@ -17,10 +17,3 @@ N 0 150 0 210 {}
 N 0 210 260 210 {}
 N 260 210 260 150 {}
 C {devices/gnd.sym} 0 210 0 0 {name=p2 lab=0}
-C {devices/code.sym} 400 20 0 0 {name=Analysis value=".control
-ac dec 100 10 10Meg
-let magnitude = mag(v(out))
-meas ac corner when magnitude=0.70710678
-write rc_lowpass.raw all
-quit 0
-.endc"}

@@ -11,7 +11,7 @@ for (const [name, limits] of Object.entries({
     two_stage_ota: { gain: [20, 90], sat1: [1, 5], sat2: [1, 5], sat3: [0.1, 4] },
 })) {
     it('simulates ' + name + ' in ngspice', () => {
-        const path = 'examples/' + name + '.sch';
+        const path = 'test-fixtures/xschem/' + name + '.sch';
         const r = netlist(parse(readFileSync(path, 'utf8')), ref => parseSymbol(ref, ref, readFileSync(join('symbols', ref), 'utf8')), () => null, { format: 'spice', topPath: path, topName: name });
         expect(r.diagnostics).toEqual([]);
         const cwd = mkdtempSync(join(tmpdir(), 'ohmbench-example-'));

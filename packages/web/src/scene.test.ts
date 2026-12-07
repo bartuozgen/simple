@@ -6,7 +6,7 @@ import {instances} from './model';
 import {buildScene,readable} from './scene';
 
 function example(name:string){
-  const doc=parseSch(readFileSync('examples/'+name+'.sch','utf8'));
+  const doc=parseSch(readFileSync('test-fixtures/xschem/'+name+'.sch','utf8'));
   const refs=new Set(instances(doc).map(r=>r.symbol));
   const lib=new Map([...refs].map(ref=>[ref,loadSymbol(ref,ref,readFileSync('symbols/'+ref,'utf8'))]));
   return {doc,lib};

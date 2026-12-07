@@ -6,8 +6,8 @@ import {opFields} from './components';
 import {Waveform} from './Waveform';
 it('renders the workspace shell before API results arrive',()=>{
   const html=renderToStaticMarkup(createElement(App));
-  for(const id of ['workbench','schematic-canvas','waveform-canvas','chat-input','simulate','test-environment-tab','skin-a','skin-b'])expect(html).toContain('data-testid="'+id+'"');
-  expect(html).toContain('Workspace unavailable');expect(html).toContain('No measures');expect(html).not.toMatch(/https?:\/\//);
+  for(const id of ['workbench','schematic-canvas','waveform-canvas','chat-input','simulate','library-manager'])expect(html).toContain('data-testid="'+id+'"');
+  expect(html).toContain('Workspace unavailable');expect(html).not.toMatch(/https?:\/\//);
   expect(html).toContain('Loading account…');expect(html).not.toContain('Account unavailable');
 });
 it('renders the trace name in a separate legend above the waveform axis',()=>{

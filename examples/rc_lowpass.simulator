@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "testbench": "rc_lowpass.sch",
+  "temperature": "27",
+  "models": "",
+  "analyses": [
+    {
+      "id": "ac1",
+      "type": "ac",
+      "enabled": true,
+      "fields": {
+        "sweep": "dec",
+        "points": "100",
+        "fstart": "10",
+        "fstop": "10Meg"
+      }
+    }
+  ],
+  "variables": [],
+  "outputs": [
+    {
+      "name": "corner",
+      "analysis": "ac",
+      "kind": "measure",
+      "expression": "when vm(out)=0.70710678",
+      "spec": ""
+    },
+    {
+      "name": "dc_gain",
+      "analysis": "ac",
+      "kind": "expression",
+      "expression": "mag(v(out)[0])",
+      "spec": ""
+    }
+  ]
+}

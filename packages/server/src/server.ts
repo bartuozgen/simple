@@ -162,7 +162,7 @@ export async function serve(o:Options) {
       const config=path.join(files.root,'.ohmbench/config.json');
       const model=fs.existsSync(config)?JSON.parse(files.read(config).text).model:undefined;
       library ??= files.libraries.flatMap(dir=>[...walk(dir)].filter(p=>p.endsWith('.sym')));
-      const context=circuitText(file,doc,resolve,b.selection,library,r && {log:r.log,measures:r.measures,op:r.op,failed:!!r.error});
+      const context=circuitText(file,doc,resolve,b.selection,library,r && {log:r.log,measures:r.measures,op:r.op,failed:!!r.error})+(typeof b.simulator==='string'&&b.simulator.trim()?'\n\n'+b.simulator.slice(0,20000):'');
       return assistant.message({file,text:string(text,'text'),context,script:new EditScript(doc,resolve,file),model:model===undefined?undefined:string(model,'model'),careful:b.careful===true});
     }
     const action=/^\/api\/tools\/([\w-]+)\/([\w-]+)$/.exec(u.pathname);

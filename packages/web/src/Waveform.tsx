@@ -55,7 +55,7 @@ export function Waveform({data,names,setNames,skin}:{data?:WaveDataset;names:str
       }
       ctx.moveTo(pad,y0);ctx.lineTo(pad,y1);ctx.lineTo(w-rightPad,y1);ctx.stroke();
 
-      ctx.strokeStyle=ctx.fillStyle=col(i%2?'new':'ink');
+      ctx.strokeStyle=ctx.fillStyle=col(i%2?'wave2':'wave1');
       drawTrace(ctx,points,pad,plotWidth,ordinate);
     });
     ctx.fillStyle=col('t3');ctx.textAlign='left';

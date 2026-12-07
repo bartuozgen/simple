@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "testbench": "two_stage_ota.sch",
+  "temperature": "27",
+  "models": ".model NDEV NMOS (level=1 vto=0.6 kp=100u lambda=0.02)\n.model PDEV PMOS (level=1 vto=-0.6 kp=50u lambda=0.02)",
+  "analyses": [
+    {
+      "id": "op1",
+      "type": "op",
+      "enabled": true,
+      "fields": {}
+    },
+    {
+      "id": "ac1",
+      "type": "ac",
+      "enabled": true,
+      "fields": {
+        "sweep": "dec",
+        "points": "20",
+        "fstart": "10",
+        "fstop": "1G"
+      }
+    }
+  ],
+  "variables": [],
+  "outputs": [
+    {
+      "name": "sat1",
+      "analysis": "op",
+      "kind": "expression",
+      "expression": "abs(@m1[vds]) - abs(@m1[vdsat])",
+      "spec": ""
+    },
+    {
+      "name": "sat2",
+      "analysis": "op",
+      "kind": "expression",
+      "expression": "abs(@m2[vds]) - abs(@m2[vdsat])",
+      "spec": ""
+    },
+    {
+      "name": "sat3",
+      "analysis": "op",
+      "kind": "expression",
+      "expression": "abs(@m3[vds]) - abs(@m3[vdsat])",
+      "spec": ""
+    },
+    {
+      "name": "gain",
+      "analysis": "ac",
+      "kind": "expression",
+      "expression": "mag(v(out)[0])",
+      "spec": ""
+    }
+  ]
+}
