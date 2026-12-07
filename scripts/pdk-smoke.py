@@ -54,7 +54,7 @@ def startup_line(stream, timeout):
 
 
 def run(source, pdk, timeout):
-    launcher = Path(__file__).resolve().parents[1] / 'build/ohmbench/ohmbench.mjs'
+    launcher = Path(__file__).resolve().parents[1] / 'build/simple/simple.mjs'
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copyfile(source, Path(tmp) / source.name)
         env = dict(os.environ, PDK=pdk, XSCHEM_LIBRARY_PATH=os.pathsep.join(
@@ -70,7 +70,7 @@ def run(source, pdk, timeout):
                     return 'local server did not start'
             except (OSError, ValueError):
                 return 'local server did not start'
-            headers = {'x-ohmbench-token': token,
+            headers = {'x-simple-token': token,
                        'content-type': 'application/json'}
 
             def request(route, body=None):

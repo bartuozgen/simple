@@ -2,8 +2,8 @@ import {analyses,type Analysis} from './environment';
 
 const analysisLine=/^\.(op|ac|dc|tran|noise)\b/i;
 const measureLine=/^\.meas(?:ure)?\s+(\w+)\b/i;
-const start='* ohmbench begin run commands';
-const end='* ohmbench end run commands';
+const start='* simple begin run commands';
+const end='* simple end run commands';
 
 export function compileSetup(lines:string[]):string[] {
   const generated=lines.indexOf(start);
@@ -20,7 +20,7 @@ export function compileSetup(lines:string[]):string[] {
     if(!analyses.includes(analysis))continue;
     commands.push(line.trim().slice(1));
     for(const output of lines)if(measureLine.exec(output.trim())?.[1]?.toLowerCase()===analysis)commands.push(output.trim().slice(1));
-    commands.push('write ohmbench_'+analysis+'_'+i+'.raw all');
+    commands.push('write simple_'+analysis+'_'+i+'.raw all');
   }
   commands.push('quit','.endc',end);
   return [...lines,...commands];

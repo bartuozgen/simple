@@ -3,9 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root=fileURLToPath(new URL('../',import.meta.url));
-export const out=path.resolve(process.env.OHMBENCH_BUILD_DIR || path.join(root,'build'),'ohmbench');
+export const out=path.resolve(process.env.SIMPLE_BUILD_DIR || path.join(root,'build'),'simple');
 export const bundle={
-  entryPoints:[path.join(root,'packages/server/src/main.ts')],outfile:path.join(out,'ohmbench.mjs'),
+  entryPoints:[path.join(root,'packages/server/src/main.ts')],outfile:path.join(out,'simple.mjs'),
   platform:'node',format:'esm',target:'node18',bundle:true,
   // ws uses CommonJS built-ins and optional native extensions.
   banner:{js:`import {createRequire as __createRequire} from 'node:module';const require=__createRequire(import.meta.url);`},
@@ -19,8 +19,8 @@ export async function assets(destination=out){
   for(const name of ['symbols','examples']) {
     await fs.cp(path.join(root,name),path.join(destination,name),{recursive:true,filter:async src=>!(await fs.lstat(src)).isSymbolicLink()});
   }
-  await fs.copyFile(path.join(root,'scripts/start'),path.join(destination,'bin/ohmbench'));
-  await fs.chmod(path.join(destination,'bin/ohmbench'),0o755);
+  await fs.copyFile(path.join(root,'scripts/start'),path.join(destination,'bin/simple'));
+  await fs.chmod(path.join(destination,'bin/simple'),0o755);
   await fs.copyFile(path.join(root,'README.md'),path.join(destination,'README.md'));
   await fs.mkdir(path.join(destination,'docs'),{recursive:true});
   await fs.copyFile(path.join(root,'docs/COMPATIBILITY.md'),path.join(destination,'docs/COMPATIBILITY.md'));

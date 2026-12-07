@@ -1,13 +1,13 @@
-# ohmbench plan
+# simple plan
 
-ohmbench is a schematic editor for analog IC design. It reads and writes the xschem `.sch`/`.sym` file format, simulates with ngspice, and has a Codex assistant that proposes changes on the schematic. Linux first (developed against the iic-osic-tools container). macOS and Windows later.
+simple is a schematic editor for analog IC design. It reads and writes the xschem `.sch`/`.sym` file format, simulates with ngspice, and has a Codex assistant that proposes changes on the schematic. Linux first (developed against the iic-osic-tools container). macOS and Windows later.
 
 ## Rules
 1. Never damage a user's file. Open + save with no edits is byte-identical. An edit changes only the records it touches. Unknown records survive.
 2. Clean-room: do not read or copy xschem source code or its GPL symbol files into this repository. The file format documentation and the observed output of the xschem program are the references. `symbols/` is original work: same file names, pin names and pin coordinates as needed for compatibility, own drawings.
 3. No invented data in the UI. Every number shown comes from a file or a simulation. Missing data shows as missing.
 4. The server listens on 127.0.0.1 only, needs a session token, checks Origin and Host, and writes only inside the workspace. Tool launches use argument arrays, never a shell string.
-5. Credentials belong to the Codex CLI. ohmbench never reads, stores or logs tokens.
+5. Credentials belong to the Codex CLI. simple never reads, stores or logs tokens.
 6. Runtime: Node >= 18.19 and nothing else. The release is one folder with bundled JS.
 
 ## Packages

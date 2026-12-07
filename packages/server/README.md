@@ -1,10 +1,10 @@
 # Local server
 
-Run `bin/ohmbench [directory|file.sch] [--port N] [--no-open] [--pdk NAME]` from a release. The default HTTP port is assigned by the OS. Open the printed token URL. API callers send the token in `x-ohmbench-token`. Browser clients connect to `/ws?token=…` on the same origin. Workspace file lists and change events use workspace-relative paths. Library files outside the workspace use absolute paths.
+Run `bin/simple [directory|file.sch] [--port N] [--no-open] [--pdk NAME]` from a release. The default HTTP port is assigned by the OS. Open the printed token URL. API callers send the token in `x-simple-token`. Browser clients connect to `/ws?token=…` on the same origin. Workspace file lists and change events use workspace-relative paths. Library files outside the workspace use absolute paths.
 
 ## Tools
 
-The server looks up executables on PATH. A workspace can override individual actions in `.ohmbench/tools.json`. For example:
+The server looks up executables on PATH. A workspace can override individual actions in `.simple/tools.json`. For example:
 
 ```json
 {"editor":{"open":{"command":"gedit","args":["{path}"]}}}
@@ -12,7 +12,7 @@ The server looks up executables on PATH. A workspace can override individual act
 
 Each argument expands independently. The available substitutions are `{path}`, `{dir}` (job directory), and for netgen LVS, `{lvs}`, `{extracted}`, `{setup}`, and `{report}`. POST the schematic path and extracted netlist path in the `path` and `extracted` fields for netgen, plus an optional `setup` path. Tool and simulator processes run as the local user. Use trusted simulation decks, model libraries and tool inputs.
 
-Open `/tools/review` in the authenticated browser to review and confirm commands. An API client can display the commands from a 428 response and retry with the returned hash in `confirmHash` after explicit confirmation. Approval binds the workspace path and exact configuration bytes. Approval records live in `~/.config/ohmbench`. Configure the assistant model with `{"model":"…"}` in `.ohmbench/config.json`. Omitting the model uses the CLI default.
+Open `/tools/review` in the authenticated browser to review and confirm commands. An API client can display the commands from a 428 response and retry with the returned hash in `confirmHash` after explicit confirmation. Approval binds the workspace path and exact configuration bytes. Approval records live in `~/.config/simple`. Configure the assistant model with `{"model":"…"}` in `.simple/config.json`. Omitting the model uses the CLI default.
 
 ## Simulation
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 import type { Send } from './jobs.ts';
-import type { EditScript } from '@ohmbench/core';
+import type { EditScript } from '@simple/core';
 import { AnswerStream, instructions } from './circuit.ts';
 
 interface Account {email?:string;planType?:string}
@@ -38,7 +38,7 @@ export class Assistant {
   }
   private ensure() {
     if(this.ready) return this.ready;
-    this.dir=fs.mkdtempSync(path.join(os.tmpdir(),'ohmbench-codex-'));
+    this.dir=fs.mkdtempSync(path.join(os.tmpdir(),'simple-codex-'));
     const child=this.child=spawn(this.command,this.args,{cwd:this.dir,stdio:'pipe'});
     child.stdin.on('error',()=>{});
     child.stderr.resume();
@@ -67,7 +67,7 @@ export class Assistant {
         }
       } catch { child.kill(); }
     });
-    this.ready=this.rpc('initialize',{clientInfo:{name:'ohmbench',title:'ohmbench',version:'0.1.0'},capabilities:{experimentalApi:true}}).then(()=>{
+    this.ready=this.rpc('initialize',{clientInfo:{name:'simple',title:'simple',version:'0.1.0'},capabilities:{experimentalApi:true}}).then(()=>{
       child.stdin.write('{"method":"initialized"}\n');
     }).catch(e=>{child.kill();throw e;});
     return this.ready;

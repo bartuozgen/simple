@@ -6,7 +6,7 @@ import os from 'node:os';
 import net from 'node:net';
 import {spawnSync} from 'node:child_process';
 import {WebSocket} from 'ws';
-import {parseRaw} from '@ohmbench/core';
+import {parseRaw} from '@simple/core';
 import {serve} from './server.ts';
 import {words} from './commands.ts';
 it.skipIf(spawnSync('ngspice',['--version']).error!==undefined)('netlists and simulates the bundled RC example through the HTTP API',async()=>{
@@ -22,7 +22,7 @@ it.skipIf(spawnSync('ngspice',['--version']).error!==undefined)('netlists and si
     expect(fs.readFileSync(line.toString().trim(),'utf8')).toMatch(/\.control/i);
     const ws=new WebSocket(u.origin.replace('http','ws')+'/ws?token='+token);
     await once(ws,'open');
-    const headers={'x-ohmbench-token':token,'content-type':'application/json'};
+    const headers={'x-simple-token':token,'content-type':'application/json'};
     const logs:string[]=[];
     const done=new Promise<Record<string,any>>(resolve=>ws.on('message',buf=>{
       const msg=JSON.parse(buf.toString());if(msg.type==='sim.log') logs.push(msg.line);if(msg.type==='sim.done')resolve(msg);

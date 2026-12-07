@@ -16,9 +16,9 @@ export type Event =
  | {type:'remote.command';id:string;command:string[]};
 export class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 function sessionToken(){const query=new URLSearchParams(location.search);
-return query.get('token')??new URLSearchParams(location.hash.slice(1)).get('token')??document.querySelector<HTMLMetaElement>('meta[name="ohmbench-token"]')?.content??'';}
+return query.get('token')??new URLSearchParams(location.hash.slice(1)).get('token')??document.querySelector<HTMLMetaElement>('meta[name="simple-token"]')?.content??'';}
 async function request(path:string,method='GET',body?:unknown) {
-  const response=await fetch('/api/'+path,{method,headers:{'x-ohmbench-token':sessionToken(),...(body===undefined?{}:{'content-type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
+  const response=await fetch('/api/'+path,{method,headers:{'x-simple-token':sessionToken(),...(body===undefined?{}:{'content-type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
   if(!response.ok){const message=await response.text();let detail=message;try{const obj=JSON.parse(message);detail=obj.error||obj.message||message;}catch{}throw new ApiError(response.status,String(detail).slice(0,500)||response.statusText);}
   return response;
 }

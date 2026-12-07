@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {it,expect} from 'vitest';
-import {EditScript,parse,parseSymbol,type SymbolResolver} from '@ohmbench/core';
+import {EditScript,parse,parseSymbol,type SymbolResolver} from '@simple/core';
 import {Assistant} from './assistant.ts';
 import {AnswerStream,circuitText} from './circuit.ts';
 import type {WsEvent} from './protocol.ts';
@@ -75,7 +75,7 @@ it('describes the circuit, the selection and a failed run',()=>{
   expect(text).not.toContain('junk');
 });
 it('reports missing CLI, signed-out and exhausted accounts',async()=>{
-  const missing=new Assistant(()=>{},'/nonexistent/ohmbench-codex');
+  const missing=new Assistant(()=>{},'/nonexistent/simple-codex');
   expect(await missing.account()).toMatchObject({available:false,error:'Codex CLI is missing'});
   for(const signedIn of [false,true]) {
     const code=`require('node:readline').createInterface({input:process.stdin}).on('line',line=>{

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {Files} from './files.ts';
 import {symbolSource} from './symbol-source.ts';
-import {parseSch,symbolReference} from '@ohmbench/core';
+import {parseSch,symbolReference} from '@simple/core';
 
 it('passes expanded generator arguments as data and confines the interpreter',()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cell-generator-'));

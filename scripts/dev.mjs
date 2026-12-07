@@ -32,7 +32,7 @@ await assets();
 async function buildWeb() {
   await build({
     configFile:webConfig,build:webBuild,
-    plugins:[{name:'ohmbench-web-reload',transformIndexHtml(){return [{tag:'script',children:script,injectTo:'body'}]}}]
+    plugins:[{name:'simple-web-reload',transformIndexHtml(){return [{tag:'script',children:script,injectTo:'body'}]}}]
   });
   await notify();
 }
@@ -67,8 +67,8 @@ const server=await context({...bundle,plugins:[{name:'server-reload',setup(build
     const restart=!!child;
     await stop();
     if(closing)return;
-    child=spawn(process.execPath,[path.join(out,'ohmbench.mjs'),...args,...(restart?['--no-open']:[])],{
-      stdio:'inherit',env:{...process.env,OHMBENCH_DEV_TOKEN:token}
+    child=spawn(process.execPath,[path.join(out,'simple.mjs'),...args,...(restart?['--no-open']:[])],{
+      stdio:'inherit',env:{...process.env,SIMPLE_DEV_TOKEN:token}
     });
     await notify();
   });

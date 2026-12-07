@@ -13,10 +13,10 @@ import {Tcl} from './tcl.ts';
 import {Commands} from './commands.ts';
 import {design,symbolResolver} from './design.ts';
 import {circuitText} from './circuit.ts';
-import {EditScript,parseSch} from '@ohmbench/core';
+import {EditScript,parseSch} from '@simple/core';
 import type {Send} from './jobs.ts';
 import type {WsEvent} from './protocol.ts';
-import type {NetlistFormat} from '@ohmbench/core';
+import type {NetlistFormat} from '@simple/core';
 
 interface Options {token?:string;root:string;assets:string;pdk?:string;port:number;commandPort?:number;initialFile?:string}
 function string(value:unknown,name:string):string {
@@ -159,7 +159,7 @@ export async function serve(o:Options) {
       if(!Array.isArray(b.selection) || !b.selection.every(s=>typeof s==='string')) throw new HttpError(400,'Invalid selection');
       const doc=parseSch(schematic),resolve=symbolResolver(files);
       const r=b.runId ? run(b.runId) : latestRun.get(file);
-      const config=path.join(files.root,'.ohmbench/config.json');
+      const config=path.join(files.root,'.simple/config.json');
       const model=fs.existsSync(config)?JSON.parse(files.read(config).text).model:undefined;
       library ??= files.libraries.flatMap(dir=>[...walk(dir)].filter(p=>p.endsWith('.sym')));
       const context=circuitText(file,doc,resolve,b.selection,library,r && {log:r.log,measures:r.measures,op:r.op,failed:!!r.error})+(typeof b.simulator==='string'&&b.simulator.trim()?'\n\n'+b.simulator.slice(0,20000):'');
@@ -210,13 +210,13 @@ export async function serve(o:Options) {
     try {
       const u=new URL(req.url!,'http://127.0.0.1');
       if(u.pathname.startsWith('/api/')) {
-        verify(req,req.headers['x-ohmbench-token']);
+        verify(req,req.headers['x-simple-token']);
         const r=await route(req,u);
         res.setHeader('Content-Type',Buffer.isBuffer(r)?'application/octet-stream':'application/json');
         res.end(Buffer.isBuffer(r)?r:JSON.stringify(r));return;
       }
       const cookie=req.headers.cookie?.split(/;\s*/).find(c=>c.startsWith(cookieName+'='))?.slice(cookieName.length+1);
-      const supplied=u.searchParams.get('token') ?? req.headers['x-ohmbench-token'];
+      const supplied=u.searchParams.get('token') ?? req.headers['x-simple-token'];
       verify(req,supplied ?? cookie,supplied===undefined?assetToken:token);
       if(u.pathname==='/tools/review') {
         res.setHeader('Content-Security-Policy',"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
@@ -224,7 +224,7 @@ export async function serve(o:Options) {
         if(req.method==='POST') {
           if(req.headers.origin!=='http://'+authority) throw new HttpError(403,'Expected same-origin confirmation');
           tools.approve(string(u.searchParams.get('hash'),'hash'));
-          res.end('<title>ohmbench</title><p>Commands approved. Return to the editor and retry the tool.</p>');return;
+          res.end('<title>simple</title><p>Commands approved. Return to the editor and retry the tool.</p>');return;
         }
         if(req.method!=='GET') throw new HttpError(405,'Expected GET');
         const {hash,config}=tools.review();
@@ -255,7 +255,7 @@ export async function serve(o:Options) {
   });
   await listen(server,o.port);
   authority='127.0.0.1:'+(server.address() as {port:number}).port;
-  cookieName='ohmbench_'+(server.address() as {port:number}).port;
+  cookieName='simple_'+(server.address() as {port:number}).port;
   if(o.commandPort!==undefined) try {await listen(commands.server,o.commandPort);} catch(e) {server.close();throw e;}
   const params=new URLSearchParams({token});if(o.initialFile) params.set('file',o.initialFile);
   return {commandPort:o.commandPort===undefined?undefined:(commands.server.address() as {port:number}).port,url:'http://'+authority+'/?'+params,close:()=>{

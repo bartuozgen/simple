@@ -25,9 +25,9 @@ it('adds the simulator setup to the testbench deck only', ()=>{
   expect(lines).toContain('ac dec 100 10 10Meg');
   expect(lines).toContain('meas ac corner when vm(out)=0.70710678');
   const tb=parseSch(readFileSync('examples/rc_lowpass.sch','utf8')),run=deck(tb,setup);
-  expect(writeSch(tb)).not.toContain('OHMBENCH_SIMULATOR');
-  expect(writeSch(run)).toContain('OHMBENCH_SIMULATOR');
-  expect(compileSetup(emptySetup())).toEqual(['* ohmbench simulator','.temp 27']);
+  expect(writeSch(tb)).not.toContain('SIMPLE_SIMULATOR');
+  expect(writeSch(run)).toContain('SIMPLE_SIMULATOR');
+  expect(compileSetup(emptySetup())).toEqual(['* simple simulator','.temp 27']);
 });
 
 it('lets the assistant edit the simulator setup with !sim commands', ()=>{
@@ -42,8 +42,8 @@ it('lets the assistant edit the simulator setup with !sim commands', ()=>{
   expect(describeSetup('a.simulator',s)).toContain('output gain ac');
   const sweep=applySimCommand(s,'!sim analysis sweep param=rl values="1k 2k"').setup;
   const lines=compileSetup(sweep);
-  expect(lines).toContain('foreach ohmbench_value 1k 2k');
-  expect(lines.filter(l=>l.startsWith('write ohmbench_sweep'))).toHaveLength(1);
+  expect(lines).toContain('foreach simple_value 1k 2k');
+  expect(lines.filter(l=>l.startsWith('write simple_sweep'))).toHaveLength(1);
 });
 
 it('measures IIP3 with two tones on a copy of the testbench', ()=>{

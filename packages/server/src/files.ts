@@ -75,7 +75,7 @@ export class Files {
         throw new HttpError(409, 'File changed on disk');
       };
       check(stat);
-      const temp = path.join(dir, '.ohmbench-' + randomUUID());
+      const temp = path.join(dir, '.simple-' + randomUUID());
       const fd = fs.openSync(temp, 'wx', stat?.mode ?? 0o666);
       try {
         fs.writeFileSync(fd, text);

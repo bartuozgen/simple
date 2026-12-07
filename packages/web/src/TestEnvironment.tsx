@@ -23,9 +23,9 @@ export function TestEnvironment({doc,lib,path,commit,measures,error}:{doc:SchDoc
     if(add==='Temperature'&&!Number.isFinite(Number(value)))return error('Enter a temperature in degrees Celsius.');
     if(add==='Output'&&spec&&checkSpec(spec,0)==='—')return error('Use a numeric comparison such as < 0.001.');
     let line='';
-    if(add==='Output')line='.meas '+analysis+' '+name+' '+value+(spec?'\n* ohmbench spec '+name+' '+spec:'');
+    if(add==='Output')line='.meas '+analysis+' '+name+' '+value+(spec?'\n* simple spec '+name+' '+spec:'');
     else if(add==='Parameter')line='.param '+name+'='+value;
-    else if(add==='Temperature'){if(env.temperatures.some(t=>t.value===value))return error('This temperature is already listed.');line=(env.temperatures.length?'* ohmbench temperature ':'.temp ')+value;}
+    else if(add==='Temperature'){if(env.temperatures.some(t=>t.value===value))return error('This temperature is already listed.');line=(env.temperatures.length?'* simple temperature ':'.temp ')+value;}
     else line='.'+add+(value?' '+value:'');
     const source=add==='Output'?env.states.find(s=>s.enabled&&s.type===analysis):undefined;
     if(add==='Output'&&!source)return error('Enable this analysis before adding a measure.');
@@ -46,7 +46,7 @@ export function TestEnvironment({doc,lib,path,commit,measures,error}:{doc:SchDoc
         for(const t of env.temperatures.filter(t=>t.block===name)){
           const active=t.block===block&&t.index===index;
           if(active===t.active)continue;
-          source[t.index]=(active?'.temp ':'* ohmbench temperature ')+t.value;changed=true;
+          source[t.index]=(active?'.temp ':'* simple temperature ')+t.value;changed=true;
         }
         return changed?[{op:'set_prop' as const,instance:r.id,key:'value',value:source.join('\n')}]:[];
       });
@@ -58,7 +58,7 @@ export function TestEnvironment({doc,lib,path,commit,measures,error}:{doc:SchDoc
     <div className="tbcard"><div className="cardh">Analyses</div><table className="tt"><tbody>{analyses.flatMap(type=>{
       const matching=env.states.filter(s=>s.type===type);
       if(!matching.length)return [<tr key={type}><td><input aria-label={'Enable '+type} type="checkbox" checked={false} onChange={()=>type==='op'?update(managedName,l=>[...l,'.op']):begin(type)}/></td><td>{type}</td><td className="hint">{syntax[type]||'Operating point'}</td></tr>];
-      return matching.map(s=><tr key={s.block+s.index}><td><input aria-label={'Enable '+type} type="checkbox" checked={s.enabled} onChange={()=>update(s.block,lines=>lines.map((l,i)=>i!==s.index?l:s.enabled?'* ohmbench disabled '+l.trim():l.trim().replace(/^\* ohmbench disabled /,'')))}/></td><td>{type}</td><td>{type!=='op'&&<input aria-label={type+' arguments'} key={s.args} defaultValue={s.args} onBlur={e=>{const v=e.target.value.trim();if(v&&v!==s.args)update(s.block,lines=>lines.map((l,i)=>i===s.index?(s.enabled?'':'* ohmbench disabled ')+(s.control?'':'.')+type+' '+v:l));}}/>}</td></tr>);
+      return matching.map(s=><tr key={s.block+s.index}><td><input aria-label={'Enable '+type} type="checkbox" checked={s.enabled} onChange={()=>update(s.block,lines=>lines.map((l,i)=>i!==s.index?l:s.enabled?'* simple disabled '+l.trim():l.trim().replace(/^\* simple disabled /,'')))}/></td><td>{type}</td><td>{type!=='op'&&<input aria-label={type+' arguments'} key={s.args} defaultValue={s.args} onBlur={e=>{const v=e.target.value.trim();if(v&&v!==s.args)update(s.block,lines=>lines.map((l,i)=>i===s.index?(s.enabled?'':'* simple disabled ')+(s.control?'':'.')+type+' '+v:l));}}/>}</td></tr>);
     })}</tbody></table></div>
     <div className="tbcard"><div className="cardh">Design variables <button className="btn link" onClick={()=>begin('Parameter')}>Add</button></div>
     {env.vars.map((v,i)=><div className="kv" key={i}><span>{v.name}</span><input aria-label={v.name+' parameter'} key={v.value} defaultValue={v.value} onBlur={e=>{const value=e.target.value.trim();if(value&&value!==v.value)update(v.block,lines=>lines.map((line,n)=>n===v.index?setParameter(line,v.name,value):line));}}/></div>)}{!env.vars.length&&<span className="hint">No parameters defined</span>}</div></div>

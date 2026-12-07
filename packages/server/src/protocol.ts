@@ -1,5 +1,5 @@
-import type { EditOp, Diagnostic, NetlistFormat } from '@ohmbench/core';
-/** HTTP API, JSON, all under /api, every request carries the session token (header x-ohmbench-token). WebSocket at /ws?token=... */
+import type { EditOp, Diagnostic, NetlistFormat } from '@simple/core';
+/** HTTP API, JSON, all under /api, every request carries the session token (header x-simple-token). WebSocket at /ws?token=... */
 export interface ApiRoutes {
   'GET /api/workspace': { res: { root: string; files: { path: string; kind: 'sch' | 'sym' | 'other'; mtime: number }[]; libraryPaths: string[]; pdk: string | null; pdks?: string[]; initialFile?: string } };
   'POST /api/workspace/pdk'?: { req: { pdk:string }; res: { pdk:string } };

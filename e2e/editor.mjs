@@ -58,16 +58,16 @@ test('edit, simulate and review a proposal', {timeout:90000},async t=>{
   await selectedKit;
   const canvas=page.getByTestId('schematic-canvas');
   const click=async(x,y,double=false)=>{
-    const pt=await page.evaluate(([x,y])=>window.__ohmbench.worldToScreen(x,y),[x,y]);
+    const pt=await page.evaluate(([x,y])=>window.__simple.worldToScreen(x,y),[x,y]);
     if(double)await page.mouse.dblclick(pt.x,pt.y);
     else await page.mouse.click(pt.x,pt.y);
   };
-  const prop=async(name,value)=>page.waitForFunction(([name,value])=>window.__ohmbench.getDoc().records.some(r=>
+  const prop=async(name,value)=>page.waitForFunction(([name,value])=>window.__simple.getDoc().records.some(r=>
     r.kind==='instance'&&r.props.includes('name='+name)&&r.props.includes('value='+value)),[name,value]);
   await prop('R1','10k');
   await page.waitForFunction(()=>{
     const canvas=document.querySelector('[data-testid="schematic-canvas"]');
-    const point=window.__ohmbench.worldToScreen(120,40),rect=canvas.getBoundingClientRect();
+    const point=window.__simple.worldToScreen(120,40),rect=canvas.getBoundingClientRect();
     const dpr=canvas.width/rect.width;
     const pixels=canvas.getContext('2d').getImageData((point.x-rect.x)*dpr-6,(point.y-rect.y)*dpr-6,12,12).data;
     return pixels.some((value,i)=>i%4===3&&value>0);
@@ -110,7 +110,7 @@ test('edit, simulate and review a proposal', {timeout:90000},async t=>{
   for(const [request,value] of [['R1 15k','15k'],['Please raise R1 a bit','22k'],['R1 10k','10k']]){
     await page.getByTestId('chat-input').fill(request);
     await page.getByTestId('chat-input').press('Enter');
-    await page.waitForFunction(value=>window.__ohmbench.getDoc().records.some(r=>r.kind==='instance'&&/name=R1\b/.test(r.props)&&r.props.includes('value='+value)),value);
+    await page.waitForFunction(value=>window.__simple.getDoc().records.some(r=>r.kind==='instance'&&/name=R1\b/.test(r.props)&&r.props.includes('value='+value)),value);
   }
   await page.getByTestId('review-edits').check();
   for(const decision of ['Discard','Accept']){
@@ -182,7 +182,7 @@ test('keeps drafts through history, hierarchy, and competing disk saves', {timeo
   await save(first,200);
   await first.getByTestId('schematic-canvas').focus();
   await first.keyboard.press('u');
-  await first.waitForFunction(()=>window.__ohmbench.getDoc().records.some(r=>
+  await first.waitForFunction(()=>window.__simple.getDoc().records.some(r=>
     r.kind==='instance'&&r.props.includes('name=R1')&&r.props.includes('value=10k')));
   assert.match(await readFile(top,'utf8'),/value=11k/);
   const discard=first.waitForEvent('dialog');
@@ -272,7 +272,7 @@ test('runs the RF chain from its simulator view and probes a net into the output
   await page.locator('.verdict.pass').first().waitFor({timeout:60000});
   assert.equal(await page.locator('.mstatus.ok').count(),1);
   await page.locator('.vtab[title="rf_demo/rf_rx_tb.sch"]').click();
-  const pt=await page.evaluate(()=>{const doc=window.__ohmbench.getDoc();const w=doc.records.find(r=>r.kind==='wire'&&r.x1===100&&r.y1===-40);return window.__ohmbench.worldToScreen(w.x1,(w.y1+w.y2)/2);});
+  const pt=await page.evaluate(()=>{const doc=window.__simple.getDoc();const w=doc.records.find(r=>r.kind==='wire'&&r.x1===100&&r.y1===-40);return window.__simple.worldToScreen(w.x1,(w.y1+w.y2)/2);});
   await page.mouse.click(pt.x,pt.y,{button:'right'});
   await page.getByRole('menuitem',{name:'Add to simulator outputs'}).click();
   await page.locator('[aria-label="Output name"]').nth(3).waitFor();

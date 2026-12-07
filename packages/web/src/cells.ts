@@ -110,7 +110,7 @@ export const analysisDefs:AnalysisDef[]=[
     {key:'stop',label:'Stop',kind:'number',default:'1G',show:f=>f.analysis!=='op'},{key:'step',label:'Step / points',kind:'number',default:'20',show:f=>f.analysis!=='op'}],
     summary:f=>f.param+' = '+f.values+', '+f.analysis+' each',
     build:f=>{const inner=f.analysis==='op'?'op':f.analysis==='ac'?'ac dec '+f.step+' '+(f.start==='0'?'1':f.start)+' '+f.stop:f.analysis==='tran'?'tran '+f.step+' '+f.stop:'dc '+f.source+' '+f.start+' '+f.stop+' '+f.step;
-      return ['set appendwrite','foreach ohmbench_value '+f.values,'alterparam '+f.param+' = $ohmbench_value','reset',inner,'write {raw} all','end','unset appendwrite'].join('\n');}},
+      return ['set appendwrite','foreach simple_value '+f.values,'alterparam '+f.param+' = $simple_value','reset',inner,'write {raw} all','end','unset appendwrite'].join('\n');}},
   {type:'iip3',label:'IIP3 (two-tone)',description:'Two tones into a source, FFT of a node, IM3 and input intercept point',keywords:'iip3 ip3 oip3 im3 intermodulation two tone linearity rf large signal',fields:[
     {key:'source',label:'Input source',kind:'source'},{key:'node',label:'Output node',kind:'node',default:'out'},
     {key:'f1',label:'Tone 1',kind:'number',default:'2.4G',unit:'Hz'},{key:'df',label:'Spacing',kind:'number',default:'10Meg',unit:'Hz'},
@@ -177,7 +177,7 @@ export const writeSetup=(s:SimulatorSetup)=>JSON.stringify(s,null,2)+'\n';
 
 // SPICE lines for a setup. Measures and expressions run after their analysis and print `name = value`.
 export function compileSetup(s:SimulatorSetup,markers:Record<string,Record<string,string[]>>={}):string[]{
-  const lines=['* ohmbench simulator'];
+  const lines=['* simple simulator'];
   if(s.models.trim())lines.push(...s.models.split(/\r?\n/).filter(l=>l.trim()));
   for(const v of s.variables)if(v.name.trim())lines.push('.param '+v.name.trim()+'='+v.value.trim());
   if(s.temperature.trim())lines.push('.temp '+s.temperature.trim());
@@ -185,7 +185,7 @@ export function compileSetup(s:SimulatorSetup,markers:Record<string,Record<strin
   if(!enabled.length)return lines;
   lines.push('.control');
   enabled.forEach((a,i)=>{
-    const raw='ohmbench_'+a.type+'_'+i+'.raw',cmd=commandOf(a);
+    const raw='simple_'+a.type+'_'+i+'.raw',cmd=commandOf(a);
     lines.push(...cmd.replaceAll('{raw}',raw).split('\n').flatMap(l=>{const m=/^\{(.+)\}$/.exec(l);return m?markers[a.id]?.[m[1]!]??['* '+m[1]]:[l];}));
     for(const o of s.outputs.filter(o=>o.analysis===a.type&&o.name.trim()&&o.expression.trim())){
       if(o.kind==='measure')lines.push('meas '+a.type+' '+o.name.trim()+' '+o.expression.trim());
@@ -200,7 +200,7 @@ export function compileSetup(s:SimulatorSetup,markers:Record<string,Record<strin
 export function deck(tb:SchDocument,s:SimulatorSetup):SchDocument{
   const netlist:string[]=[],markers:Record<string,Record<string,string[]>>={};
   for(const a of s.analyses)if(a.enabled){const p=defOf(a.type)?.patch;if(p){const r=p(tb,a.fields);tb=r.tb;netlist.push(...r.netlist);markers[a.id]=r.markers;}}
-  const props=setAttr(setAttr(setAttr('','name','OHMBENCH_SIMULATOR'),'only_toplevel','true'),'value',[...netlist,...compileSetup(s,markers)].join('\n'));
+  const props=setAttr(setAttr(setAttr('','name','SIMPLE_SIMULATOR'),'only_toplevel','true'),'value',[...netlist,...compileSetup(s,markers)].join('\n'));
   const text=writeSch(tb).replace(/\n*$/,'\n')+'C {devices/code.sym} -100000 -100000 0 0 {'+props+'}\n';
   return parseSch(text);
 }

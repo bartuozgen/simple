@@ -148,12 +148,12 @@ export class Simulation {
       if(m) names.add(m[1]!);
     });
     const fields = ['gm','gds','id','ids','vgs','vds','vth','von','vdsat','gmbs','ib','ig','ic','vbe','vce'];
-    const queries = [...names].flatMap(name=>['echo ohmbench-device '+name,'show '+name+' : '+fields.join(' ')]);
+    const queries = [...names].flatMap(name=>['echo simple-device '+name,'show '+name+' : '+fields.join(' ')]);
     const value = new RegExp('^\\s*('+fields.join('|')+')\\s+('+numeric+')\\s*$','i');
     const node = new RegExp('^([^\\s@=]+)\\s*=\\s*('+numeric+')$');
     let device:string|undefined;
     await diagnostic(['set numdgt=15','save all','op','print all',...queries].join('\n'),s=>{
-      if(s.startsWith('ohmbench-device ')) {device=s.slice('ohmbench-device '.length);return;}
+      if(s.startsWith('simple-device ')) {device=s.slice('simple-device '.length);return;}
       if(device) {
         const v=value.exec(s);
         if(v) (this.op.devices[device] ??= Object.create(null))[v[1]!.toLowerCase()]=Number(v[2]);

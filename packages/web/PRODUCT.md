@@ -7,10 +7,10 @@
 web
 
 ## Users
-Analog and RF IC designers who already know Cadence Virtuoso and ADE. They use ohmbench for daily design work: long sessions drawing schematics, setting up simulations, and reading results. Eye comfort and information density matter more than first impressions.
+Analog and RF IC designers who already know Cadence Virtuoso and ADE. They use simple for daily design work: long sessions drawing schematics, setting up simulations, and reading results. Eye comfort and information density matter more than first impressions.
 
 ## Product Purpose
-ohmbench is a local, browser-based analog circuit workbench. It reads and writes xschem `.sch`/`.sym` files and simulates with ngspice. An AI assistant can edit the open schematic and the simulator setup.
+simple is a local, browser-based analog circuit workbench. It reads and writes xschem `.sch`/`.sym` files and simulates with ngspice. An AI assistant can edit the open schematic and the simulator setup.
 
 ## Positioning
 A Cadence-style design flow (library > cell > view, a separate simulator view, familiar bindkeys) on open tools (xschem format, ngspice), with an assistant that edits the design in place.
@@ -30,7 +30,7 @@ A Cadence-style design flow (library > cell > view, a separate simulator view, f
 - Purple is not a binding brand color.
 
 ## Brand Commitments
-Name: ohmbench. No logo or brand assets beyond the name.
+Name: simple. No logo or brand assets beyond the name.
 
 ## Evidence on Hand
 Example designs in `examples/`: rc_lowpass, common_source, diff_pair, two_stage_ota, and the `rf_demo/` hierarchical RF receiver (LNA, mixer, oscillator, IF amplifier, flash ADC) at transistor level. No users, testimonials or benchmarks exist; do not invent them.

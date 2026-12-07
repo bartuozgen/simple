@@ -25,8 +25,8 @@ export function Preview({refName,lib}:{refName:string;lib:Library}){
   },[refName,lib]);return <canvas className="preview" ref={ref} aria-label="Symbol preview"/>;
 }
 export function usePreference<T extends string|number|boolean>(key:string,fallback:T) {
-  const [value,set]=useState<T>(()=>{try{if(typeof window==='undefined')return fallback;const raw=localStorage.getItem('ohmbench.'+key);if(raw==null)return fallback;if(typeof fallback==='number'){const v=Number(raw);return Number.isFinite(v)?v as T:fallback;}return (typeof fallback==='boolean'?raw==='true':raw) as T;}catch{return fallback;}});
-  useEffect(()=>{try{localStorage.setItem('ohmbench.'+key,String(value));}catch{}},[key,value]);return [value,set] as const;
+  const [value,set]=useState<T>(()=>{try{if(typeof window==='undefined')return fallback;const raw=localStorage.getItem('simple.'+key);if(raw==null)return fallback;if(typeof fallback==='number'){const v=Number(raw);return Number.isFinite(v)?v as T:fallback;}return (typeof fallback==='boolean'?raw==='true':raw) as T;}catch{return fallback;}});
+  useEffect(()=>{try{localStorage.setItem('simple.'+key,String(value));}catch{}},[key,value]);return [value,set] as const;
 }
 export function opFields(data:Record<string,number>={},symbol=''){
   const v:Record<string,number>={};for(const [key,n] of Object.entries(data))v[key.toLowerCase()]=n;

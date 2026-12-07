@@ -1,7 +1,7 @@
 import path from 'node:path';
-import { describe, getAttr, scriptHelp, simulationPins, symbolReference, type SchDocument, type SymbolResolver } from '@ohmbench/core';
+import { describe, getAttr, scriptHelp, simulationPins, symbolReference, type SchDocument, type SymbolResolver } from '@simple/core';
 
-export const instructions = `You are the assistant inside ohmbench, a schematic editor. You edit the open circuit by writing commands. The editor runs each command the moment its line is complete and finds positions, labels and wires itself.
+export const instructions = `You are the assistant inside simple, a schematic editor. You edit the open circuit by writing commands. The editor runs each command the moment its line is complete and finds positions, labels and wires itself.
 
 Commands, each on its own line, starting with !:
 ${scriptHelp}

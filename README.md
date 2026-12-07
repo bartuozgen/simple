@@ -1,15 +1,15 @@
-# ohmbench
+# simple
 
-ohmbench is a local schematic editor for xschem schematic and symbol files. It draws circuits, generates netlists, runs ngspice and displays RAW waveforms and operating points. The four examples use built-in ngspice models. A PDK is optional. This is an early prototype: keep copies of important designs.
+simple is a local schematic editor for xschem schematic and symbol files. It draws circuits, generates netlists, runs ngspice and displays RAW waveforms and operating points. The four examples use built-in ngspice models. A PDK is optional. This is an early prototype: keep copies of important designs.
 
 ## Run a Linux release
 
-Download `ohmbench.tar.gz` from the [releases page](https://github.com/bartuozgen/ohmbench/releases) and extract it in a writable directory. The launcher needs Node 18.19 or later on PATH. Install ngspice for simulation and Tcl 8.6 for PDK setup, expressions and supported symbol generators. On Debian-based systems the simulation packages are `ngspice` and `tcl`.
+Download `simple.tar.gz` from the [releases page](https://github.com/bartuozgen/simple/releases) and extract it in a writable directory. The launcher needs Node 18.19 or later on PATH. Install ngspice for simulation and Tcl 8.6 for PDK setup, expressions and supported symbol generators. On Debian-based systems the simulation packages are `ngspice` and `tcl`.
 
 ```sh
-tar -xzf ohmbench.tar.gz
-cp -R ohmbench/examples my-circuits
-ohmbench/bin/ohmbench my-circuits/rc_lowpass.sch
+tar -xzf simple.tar.gz
+cp -R simple/examples my-circuits
+simple/bin/simple my-circuits/rc_lowpass.sch
 ```
 
 The launcher opens the session URL in a browser. Use `--no-open` to print it instead. Open the RC example, choose **Simulate**, then select **Waveforms** or **Run log**. Select M1 in the common-source example after simulation to inspect the bias point. Double-click a component to edit its value. Saving checks the version on disk.
@@ -35,7 +35,7 @@ Install the Codex CLI separately and make `codex` available on PATH. Open **Assi
 
 Plain requests such as `RD1 10k`, `set RL and CL to 5k`, `M1 w=40u l=2u`, `delete CL` or `simulate` are carried out in the editor without a model. Everything else goes to the model, which answers with short edit commands (`!add capa CC(right,out) value=1p`). The editor finds positions and connections and draws each command as it arrives. An answer's edits are one undo step. **Review edits first** holds them until you accept or discard. **Think longer** trades speed for more careful answers.
 
-Sending a message shares the circuit, selection, operating point, measurements and the log of a failed run with Codex. Save explicitly to write the file. The assistant uses `gpt-6.2-sol` with the priority service tier, which is faster and uses more of the plan's allowance. Set `"model"` in `.ohmbench/config.json` to use another model.
+Sending a message shares the circuit, selection, operating point, measurements and the log of a failed run with Codex. Save explicitly to write the file. The assistant uses `gpt-6.2-sol` with the priority service tier, which is faster and uses more of the plan's allowance. Set `"model"` in `.simple/config.json` to use another model.
 
 ## Security and limits
 

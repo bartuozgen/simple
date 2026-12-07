@@ -1,8 +1,8 @@
 import {symbolSource} from './symbol-source.ts';
 import path from 'node:path';
 import fs from 'node:fs';
-import {parseSch,loadSymbol,netlist} from '@ohmbench/core';
-import type {SymbolDef,SymbolResolver,SchematicResolver,NetlistFormat} from '@ohmbench/core';
+import {parseSch,loadSymbol,netlist} from '@simple/core';
+import type {SymbolDef,SymbolResolver,SchematicResolver,NetlistFormat} from '@simple/core';
 import type {Files} from './files.ts';
 import type {Tcl} from './tcl.ts';
 

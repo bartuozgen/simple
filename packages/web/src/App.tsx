@@ -30,7 +30,7 @@ const toolModes:Partial<Record<Command,Mode>>={Select:'select',Wire:'wire',Move:
 type Modal='commands'|'shortcuts'|'files'|'new'|'symbol'|'library'|'tools'|'';
 type Tab='schematic'|'simulator'|'layout';
 const legacyAnalyses=(doc:SchDocument)=>blocks(doc).some(r=>/^\s*\.?(op|ac|dc|tran|noise)\b/im.test(blockText(r)));
-declare global { interface Window {__ohmbench?:{getDoc():SchDocument|null;getSelection():string[];worldToScreen(x:number|Point,y?:number):Point}} }
+declare global { interface Window {__simple?:{getDoc():SchDocument|null;getSelection():string[];worldToScreen(x:number|Point,y?:number):Point}} }
 export function App(){
   const [status,report]=useState('Ready'),[startupLogs,setStartupLogs]=useState<Record<string,string>>({}),file=useFiles(report),{path}=file,doc=file.file?.doc??EMPTY;
   const safely=(fn:()=>unknown)=>{try{Promise.resolve(fn()).catch(e=>report(e instanceof Error?e.message:String(e)));}catch(e){report(e instanceof Error?e.message:String(e));}};
@@ -93,7 +93,7 @@ export function App(){
   useEffect(()=>{setDatasetIndex(0);setSignals([]);},[run?.id]);
   useEffect(()=>{if(dataset)setDock('Waveforms');},[dataset]);
   useEffect(()=>{if(dataset){setSignals(old=>{const kept=old.filter(n=>dataset.variables.some(v=>v.name===n));const first=initialSignal(dataset);return kept.length?kept:first?[first]:[];});}},[dataset]);
-  useEffect(()=>{window.__ohmbench={getDoc:()=>file.file?.doc??null,getSelection:()=>selected.slice(),worldToScreen:(x,y)=>canvas.current!.worldToScreen(typeof x==='number'?{x,y:y??0}:x)};return()=>{delete window.__ohmbench;};},[file.file,selected]);
+  useEffect(()=>{window.__simple={getDoc:()=>file.file?.doc??null,getSelection:()=>selected.slice(),worldToScreen:(x,y)=>canvas.current!.worldToScreen(typeof x==='number'?{x,y:y??0}:x)};return()=>{delete window.__simple;};},[file.file,selected]);
   function commit(next:SchDocument){if(!path)return;if(proposal||old){report('Finish comparing or resolve the proposal before editing.');return;}file.commit(next);}
   function dialog(m:Modal){setSearch('');setModal(m);setMenu('');setModalError('');}
   function openView(p:string,trail:string[]=[]){const v=classify(p,rootName);
@@ -221,7 +221,7 @@ export function App(){
   function toSimulator(t:{kind:'net'|'instance';name:string;symbol?:string}){const sig=probeSignal(t);setInbox(x=>[...x,{kind:'probe',name:(t.kind==='net'?'v_':'i_')+t.name.replace(/\W/g,'_').toLowerCase(),signal:sig}]);simulatorFor(path);}
   return <main className="app" data-testid="workbench">
     <div className="menubar">{['File','Edit','View','Create','Simulation','Window','Help'].map(m=><div className="menuitem" key={m}><button aria-expanded={menu===m} onClick={()=>setMenu(menu===m?'':m)}>{m}</button>{menu===m&&<div className="menulist">{commands.filter(c=>c[2]===m).map(c=><button key={c[0]} onClick={()=>launch(c[0])}>{c[0]}<kbd>{c[1]}</kbd></button>)}</div>}</div>)}</div>
-  <header className="hdr"><b className="brand" aria-label="ohmbench">Ω</b><nav className="crumb" aria-label="Breadcrumb"><span className="dim">{activeView?.lib??rootName}</span><span className="sep">/</span><b>{activeView?.cell??'ohmbench'}</b><span className="sep">/</span><span className="dim">{activeView?.view??'—'}</span></nav>
+  <header className="hdr"><b className="brand" aria-label="simple">Ω</b><nav className="crumb" aria-label="Breadcrumb"><span className="dim">{activeView?.lib??rootName}</span><span className="sep">/</span><b>{activeView?.cell??'simple'}</b><span className="sep">/</span><span className="dim">{activeView?.view??'—'}</span></nav>
   {ops.length>0&&<span className="hpill">{proposal?'Proposed changes':'Applied changes'}</span>}<div className="spacer"/>
   {ws?.pdks?.length?<select aria-label="Process design kit" value={ws.pdk??''} onChange={e=>{const pdk=e.target.value;safely(async()=>{
     await api('workspace/pdk','POST',{pdk});cache.current=new Map();setLibCache({});setNetlists({});service.resetPdk();await service.refreshWorkspace();

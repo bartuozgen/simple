@@ -7,7 +7,7 @@ import path from 'node:path';
 
 // legacy: overlay the xschem-style examples that keep their analyses in code blocks on the schematic.
 export async function workspace(t,{legacy=true}={}) {
-  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'ohmbench-test-'));
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'simple-test-'));
   t.after(()=>fs.rm(dir,{recursive:true,force:true}));
   await fs.cp('examples',path.join(dir,'work'),{recursive:true});
   if(legacy)await fs.cp('test-fixtures/xschem',path.join(dir,'work'),{recursive:true});
@@ -15,7 +15,7 @@ export async function workspace(t,{legacy=true}={}) {
   await fs.chmod(path.join(dir,'codex'),0o755);
   const kits=path.join(dir,'kits');
   await fs.mkdir(path.join(kits,'test-kit','libs.tech','xschem'),{recursive:true});
-  const child=spawn(process.execPath,['build/ohmbench/ohmbench.mjs',path.join(dir,'work','rc_lowpass.sch'),'--no-open'],{
+  const child=spawn(process.execPath,['build/simple/simple.mjs',path.join(dir,'work','rc_lowpass.sch'),'--no-open'],{
     env:{...process.env,HOME:dir,PDK_ROOT:kits,PDK:'',XSCHEM_LIBRARY_PATH:'',PATH:dir+path.delimiter+process.env.PATH},stdio:['ignore','pipe','inherit']
   });
   const exited=once(child,'exit');
@@ -23,7 +23,7 @@ export async function workspace(t,{legacy=true}={}) {
   const lines=createInterface({input:child.stdout});
   const url=await Promise.race([once(lines,'line').then(([line])=>new URL(line)),exited.then(()=>{throw Error('Server exited before startup');})]);
   const api=(route,method='GET',body)=>fetch(new URL('/api/'+route,url),{
-    method,headers:{'x-ohmbench-token':url.searchParams.get('token'),'content-type':'application/json'},body:JSON.stringify(body)
+    method,headers:{'x-simple-token':url.searchParams.get('token'),'content-type':'application/json'},body:JSON.stringify(body)
   });
   return {url,api,root:path.join(dir,'work')};
 }

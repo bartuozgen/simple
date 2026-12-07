@@ -14,7 +14,7 @@ for (const [name, limits] of Object.entries({
         const path = 'test-fixtures/xschem/' + name + '.sch';
         const r = netlist(parse(readFileSync(path, 'utf8')), ref => parseSymbol(ref, ref, readFileSync(join('symbols', ref), 'utf8')), () => null, { format: 'spice', topPath: path, topName: name });
         expect(r.diagnostics).toEqual([]);
-        const cwd = mkdtempSync(join(tmpdir(), 'ohmbench-example-'));
+        const cwd = mkdtempSync(join(tmpdir(), 'simple-example-'));
         try {
             writeFileSync(join(cwd, 'circuit.spice'), r.text);
             const sim = spawnSync('ngspice', ['-b', 'circuit.spice'], { encoding: 'utf8', cwd, timeout: 10000 });

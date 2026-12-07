@@ -33,7 +33,7 @@ Measured in the iic-osic-tools container (Node 18.19, ngspice 47) with the kits 
 | sky130A | 94/96 | 27/40 |
 | **All** | **272/274** | **133/154** |
 
-The netlist column covers every schematic in each kit's xschem directory. It compares text after removing comments, whitespace differences and continuation boundaries. The two differences, `test_generators` and `top`, are nets attached to generated symbols: xschem wrote `net2 net1` where ohmbench writes `VDD VSS`.
+The netlist column covers every schematic in each kit's xschem directory. It compares text after removing comments, whitespace differences and continuation boundaries. The two differences, `test_generators` and `top`, are nets attached to generated symbols: xschem wrote `net2 net1` where simple writes `VDD VSS`.
 
 The simulation column runs up to 40 of the smallest benches per kit with a 60-second limit. It counts runs that finish with RAW data. It does not compare waveforms with an xschem run. The 21 benches that do not finish:
 

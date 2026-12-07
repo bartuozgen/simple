@@ -18,7 +18,7 @@ it('protects HTTP and WebSocket, saves with conflict detection and watches repla
     });r.end(body && JSON.stringify(body));
   });
   try {
-    const headers={'x-ohmbench-token':token};
+    const headers={'x-simple-token':token};
     for(const [h,status] of [[{},401],[{...headers,host:'example.test'},403],[{...headers,origin:'null'},403],[headers,200]] as const)
       expect((await req('/api/workspace',h)).code).toBe(status);
     const wsUrl=u.origin.replace('http','ws')+'/ws?token='+token;
@@ -36,9 +36,9 @@ it('protects HTTP and WebSocket, saves with conflict detection and watches repla
 it('requires confirmation again when argument templates change',()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ohm-tools-'));
   try {
-    const files=new Files(dir);files.directory('.ohmbench');
+    const files=new Files(dir);files.directory('.simple');
     const tools=new Tools(files,()=>{},path.join(dir,'trust'));
-    const change=(s:string)=>files.save('.ohmbench/tools.json',JSON.stringify({editor:{open:{command:'cat',args:[s]}}}),undefined);
+    const change=(s:string)=>files.save('.simple/tools.json',JSON.stringify({editor:{open:{command:'cat',args:[s]}}}),undefined);
     change('{path}');
     const review=()=>{try{tools.template('editor','open');}catch(e){return e as TrustRequired;}throw Error();};
     const first=review();expect(first.commands.editor?.open?.command).toBe('cat');
@@ -59,7 +59,7 @@ it('lists installed kits and switches symbol search roots without granting works
   try{
     const app=await serve({root:work,assets:work,port:0,pdk:'first'});
     try {
-      const url=new URL(app.url),headers={'x-ohmbench-token':url.searchParams.get('token')!};
+      const url=new URL(app.url),headers={'x-simple-token':url.searchParams.get('token')!};
       const req=(route:string,body?:object)=>fetch(url.origin+'/api/'+route,{method:body?'POST':'GET',headers,body:JSON.stringify(body)});
       expect(await (await req('workspace')).json()).toMatchObject({pdks:['first','second'],pdk:'first'});
       expect((await req('workspace/pdk',{pdk:'../other'})).status).toBe(400);

@@ -3,7 +3,7 @@ import { attrs } from './attrs';
 import { instances,nameOf } from './model';
 export const analyses=['op','dc','ac','tran','noise'] as const;
 export type Analysis=typeof analyses[number];
-export const managedName='OHMBENCH_TEST';
+export const managedName='SIMPLE_TEST';
 export const blocks=(doc:SchDocument)=>instances(doc).filter(r=>/(^|\/)(code|code_shown)\.sym$/.test(r.symbol));
 export const blockText=(r:InstanceRecord)=>attrs(r.props).value??'';
 export function inspectEnvironment(doc:SchDocument) {
@@ -14,9 +14,9 @@ export function inspectEnvironment(doc:SchDocument) {
     const lines=blockText(r).split(/\r?\n/);
     let control=false,generated=false;
     lines.forEach((line,index)=>{
-      const text=line.trim(),uncomment=text.replace(/^\* ohmbench disabled /,'');
-      if(text==='* ohmbench begin run commands'){generated=true;return;}
-      if(text==='* ohmbench end run commands'){generated=false;return;}
+      const text=line.trim(),uncomment=text.replace(/^\* simple disabled /,'');
+      if(text==='* simple begin run commands'){generated=true;return;}
+      if(text==='* simple end run commands'){generated=false;return;}
       if(generated)return;
       if(/^\.control$/i.test(text))control=true;
       if(/^\.endc$/i.test(text))control=false;
@@ -25,8 +25,8 @@ export function inspectEnvironment(doc:SchDocument) {
       if(/^\.param\s/i.test(text))for(const m of text.slice(6).matchAll(/([\w.]+)\s*=\s*('[^']*'|\{[^}]*\}|"[^"]*"|[^\s]+)/g))vars.push({name:m[1]!,value:m[2]!,block:nameOf(r),index});
       const out=/^\.?meas(?:ure)?\s+(\w+)\s+(\S+)\s+(.+)$/i.exec(text);
       if(out)outputs.push({name:out[2]!,analysis:out[1]!,expression:out[3]!,spec:''});
-      const spec=/^\* ohmbench spec (\S+) (.+)$/.exec(text);if(spec)specs.set(spec[1]!,spec[2]!);
-      const temp=/^(\.temp|\* ohmbench temperature)\s+(.+)$/i.exec(text);
+      const spec=/^\* simple spec (\S+) (.+)$/.exec(text);if(spec)specs.set(spec[1]!,spec[2]!);
+      const temp=/^(\.temp|\* simple temperature)\s+(.+)$/i.exec(text);
       if(temp)temperatures.push({block:nameOf(r),index,value:temp[2]!.trim(),active:temp[1]!.toLowerCase()==='.temp'});
       if(/^\.lib\s+/i.test(text))corners.push(text.slice(5).trim());
     });

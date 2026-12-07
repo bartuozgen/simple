@@ -9,7 +9,7 @@ async function main(args:string[]) {
   while(args.length) {
     const arg=args.shift()!;
     if(arg==='--help' || arg==='-h') {
-      console.log('ohmbench [dir|file.sch] [--port N] [--no-open] [--pdk NAME] [--command-port N]\nThe optional loopback command port is unauthenticated and disabled by default.');return;
+      console.log('simple [dir|file.sch] [--port N] [--no-open] [--pdk NAME] [--command-port N]\nThe optional loopback command port is unauthenticated and disabled by default.');return;
     }
     if(arg==='--no-open') open=false;
     else if(arg==='--port' || arg==='--command-port') {
@@ -24,8 +24,8 @@ async function main(args:string[]) {
   const directory=fs.statSync(file).isDirectory();
   if(!directory && !file.endsWith('.sch')) throw Error('Expected a directory or .sch file');
   if(pdk) process.env.PDK=pdk;
-  const token=process.env.OHMBENCH_DEV_TOKEN;
-  delete process.env.OHMBENCH_DEV_TOKEN;
+  const token=process.env.SIMPLE_DEV_TOKEN;
+  delete process.env.SIMPLE_DEV_TOKEN;
   const app=await serve({token,root:directory?file:path.dirname(file),initialFile:directory?undefined:path.basename(file),assets:path.dirname(fileURLToPath(import.meta.url)),port,commandPort,pdk});
   console.log(app.url);
   if(commandPort) console.error('Unauthenticated command port listening on 127.0.0.1:'+commandPort);

@@ -30,10 +30,10 @@ export class TrustRequired extends HttpError {
 }
 export class Tools {
   private jobs = new Set<Job>();
-  constructor(private files:Files, private send:Send, private trustDir=path.join(os.homedir(),'.config/ohmbench')) {}
+  constructor(private files:Files, private send:Send, private trustDir=path.join(os.homedir(),'.config/simple')) {}
   review() {
     const config:Catalog = Object.create(null);
-    const file = path.join(this.files.root,'.ohmbench/tools.json');
+    const file = path.join(this.files.root,'.simple/tools.json');
     if (!fs.existsSync(file)) return {config,hash:''};
     const raw = this.files.read(file).text;
     const input = JSON.parse(raw);
